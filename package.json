@@ -1,0 +1,15 @@
+{
+  "name": "san-deal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App săn khuyến mãi: theo dõi giá, so sánh giá giữa các sàn, lưu mã giảm giá, báo Telegram khi giá xuống.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

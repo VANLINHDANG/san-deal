@@ -1,0 +1,24 @@
+name = "san-deal"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+# Cho phép import file .html thành chuỗi
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Nơi lưu dữ liệu. Chạy: npx wrangler kv namespace create DEALS
+# rồi dán id nhận được vào dòng id bên dưới.
+[[kv_namespaces]]
+binding = "DEALS"
+id = "DAN_ID_KV_CUA_BAN_VAO_DAY"
+
+# Tự lấy giá lúc 8h, 11h, 14h, 17h, 20h giờ Việt Nam (giờ UTC +7)
+[triggers]
+crons = ["0 1,4,7,10,13 * * *"]
+
+# Không ghi khóa vào file này. Đặt bằng lệnh:
+#   npx wrangler secret put APP_TOKEN
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN   (không bắt buộc)
+#   npx wrangler secret put TELEGRAM_CHAT_ID     (không bắt buộc)
