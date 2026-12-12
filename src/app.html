@@ -265,7 +265,7 @@ function detectShop(url){
 let S={products:{},vouchers:{}};
 let mode='loading'; // 'server' | 'demo'
 let token='';
-let telegramOn=false;
+let telegramOn=false,serverSchedule='';
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 
 function sample(){
@@ -311,7 +311,7 @@ const store={
     else{pushPrice(S.products[id],price,'tay');S.products[id].lastError='';saveDemo();}
   },
   async refresh(id){
-    if(mode!=='server')throw new Error('Bản xem thử không tự lấy giá được. Cài máy chủ Worker để dùng.');
+    if(mode!=='server')throw new Error('Bản xem thử không tự lấy giá được. Cài máy chủ (Cloudflare hoặc Vercel) để dùng.');
     const j=await api('POST','/products/'+id+'/refresh');S.products[id]=j.product;return j.result;
   },
   async delProduct(id){
@@ -327,7 +327,7 @@ const store={
     delete S.vouchers[id];if(mode==='demo')saveDemo();
   },
   async fetchUrl(url){
-    if(mode!=='server')return {ok:false,error:'Bản xem thử không tự lấy giá được. Cài máy chủ Worker để dùng.'};
+    if(mode!=='server')return {ok:false,error:'Bản xem thử không tự lấy giá được. Cài máy chủ (Cloudflare hoặc Vercel) để dùng.'};
     return api('POST','/fetch',{url});
   }
 };
@@ -476,8 +476,8 @@ function renderVouchers(){
 function renderFoot(){
   const hasSample=Object.values(S.products).some(p=>p.sample)||Object.values(S.vouchers).some(v=>v.sample);
   $('footNote').textContent=mode==='server'
-    ?`Dữ liệu lưu trên máy chủ Worker của bạn. Máy chủ tự lấy giá lúc 8h, 11h, 14h, 17h, 20h. ${telegramOn?'Báo Telegram đang bật.':'Báo Telegram chưa bật, đặt TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID để bật.'}`
-    :'Đây là bản xem thử: dữ liệu chỉ lưu trên trình duyệt này và không tự lấy giá. Cài máy chủ Worker theo hướng dẫn trong repo để app tự lấy giá và báo Telegram.';
+    ?`Dữ liệu lưu trên máy chủ của bạn. Máy chủ tự lấy giá ${esc(serverSchedule||'theo lịch')}. ${telegramOn?'Báo Telegram đang bật.':'Báo Telegram chưa bật, đặt TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID để bật.'}`
+    :'Đây là bản xem thử: dữ liệu chỉ lưu trên trình duyệt này và không tự lấy giá. Cài máy chủ (Cloudflare hoặc Vercel) theo hướng dẫn trong repo để app tự lấy giá và báo Telegram.';
   $('footActs').innerHTML=(hasSample?`<button type="button" class="ghost" data-act="unseed">Xóa dữ liệu mẫu</button>`:'')+
     (mode==='server'&&telegramOn?`<button type="button" class="ghost" data-act="tgtest">Gửi thử Telegram</button>`:'')+
     (mode==='server'?`<button type="button" class="ghost" data-act="logout">Quên mật khẩu trên máy này</button>`:'');
@@ -641,7 +641,7 @@ $('gateF').addEventListener('submit',async(e)=>{
 
 async function loadServer(){
   const s=await api('GET','/state');
-  S={products:s.products||{},vouchers:s.vouchers||{}};telegramOn=!!s.telegram;mode='server';
+  S={products:s.products||{},vouchers:s.vouchers||{}};telegramOn=!!s.telegram;serverSchedule=typeof s.schedule==='string'?s.schedule:'';mode='server';
   $('mode').textContent='Bản chạy trên máy chủ của bạn';render();
 }
 

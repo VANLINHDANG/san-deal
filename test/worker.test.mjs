@@ -11,6 +11,7 @@ const dir = mkdtempSync(join(tmpdir(), 'sandeal-'));
 const src = readFileSync(join(here, '../src/index.js'), 'utf8').replace("import APP_HTML from './app.html';", "const APP_HTML = '<!DOCTYPE html>app';");
 writeFileSync(join(dir, 'index.js'), src);
 copyFileSync(join(here, '../src/fetchers.js'), join(dir, 'fetchers.js'));
+copyFileSync(join(here, '../src/core.js'), join(dir, 'core.js'));
 const mod = await import(pathToFileURL(join(dir, 'index.js')).href);
 const worker = mod.default;
 
